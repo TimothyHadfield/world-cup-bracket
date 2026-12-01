@@ -35,7 +35,8 @@ None.
 
 ## For Tim (open judgment calls, from the 2026-10-16 sweep)
 - Bracket format and the `TBD` fourth team in each group are not FIFA's real 2026 draw.
-- Nothing autosaves; closing the tab without Save Progress loses the session.
+- 2026-12-01: autosave added (see CLAUDE.md Data). Real format read on Wikipedia: top 2 of 12 groups + 8 best thirds = 32 teams, 16/8/4/2 + third place + final; the app has 24 teams, 12/6/3/1.
+- Changing a knockout result after the next round was played renames the team in that finished match (not fixed).
 - Statistics table headers are cut to "Pl...", "W..." on a phone.
 
 ## Rejected / parked

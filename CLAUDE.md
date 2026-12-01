@@ -18,7 +18,7 @@ A bracket tracker for playing the 2026 World Cup out as FIFA video-game matches 
 
 ## Data
 - Everything lives in `localStorage` key `worldcup2026` as JSON of `gameState` (`players`, `groupMatches`, `knockoutMatches`, `standings`).
-- Nothing saves automatically: only the **Save Progress** button writes. The page loads the saved copy on open.
+- Every change autosaves (silently) to its own key `worldcup2026-auto`: the same JSON plus `typed` (scores typed but not submitted). The page opens the autosave, or the Save Progress copy if there is none or it is unreadable. Save/Load Progress only use `worldcup2026`, so Load still means "back to my last Save". Reset All clears both. Check: `NODE_PATH=<folder with jsdom>/node_modules node docs/autosave-check.js`.
 - Standings are kept as running totals (not recomputed from matches). Any code that changes a finished group result must call `reverseStandings` with the old scores first.
 
 ## Run locally

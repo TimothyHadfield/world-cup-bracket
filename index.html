@@ -744,11 +744,18 @@
         // ===== INITIALIZATION =====
 
         function init() {
-            loadData();
+            const auto = readSave(AUTO_KEY);
+            if (auto) applySave(auto); else loadData();
             initializeGroupMatches();
             initializeStandings();
             initializeKnockout();
             renderAll();
+            for (const [inputId, value] of Object.entries((auto && auto.typed) || {})) {
+                const input = document.getElementById(inputId);
+                const match = gameState.groupMatches[inputId.replace(/^score[12]-/, '')];
+                if (input && match && !match.completed) input.value = value;
+            }
+            autosaveOn = true;
         }
 
         function initializeGroupMatches() {
@@ -1001,6 +1008,7 @@
             updateKnockoutFromGroups(); // Update knockout teams from group results
             renderKnockout();
             renderStats();
+            autosave();
         }
 
         function renderPlayers() {
@@ -1032,17 +1040,23 @@
             }
 
             // Keep scores typed into other cards but not submitted yet (re-rendering would wipe them)
-            const typed = {};
-            container.querySelectorAll('.score-input input').forEach(input => {
-                const id = input.id.replace(/^score[12]-/, '');
-                const match = gameState.groupMatches[id];
-                if (match && !match.completed && input.value !== '') typed[input.id] = input.value;
-            });
+            const typed = typedScores();
             container.innerHTML = html;
             for (const [inputId, value] of Object.entries(typed)) {
                 const input = document.getElementById(inputId);
                 if (input) input.value = value;
             }
+        }
+
+        // Scores typed into unfinished group matches but not submitted yet
+        function typedScores() {
+            const typed = {};
+            document.querySelectorAll('#group-matches .score-input input').forEach(input => {
+                const id = input.id.replace(/^score[12]-/, '');
+                const match = gameState.groupMatches[id];
+                if (match && !match.completed && input.value !== '') typed[input.id] = input.value;
+            });
+            return typed;
         }
 
         // Empty the score boxes (one match, or all) so a re-render doesn't carry typed scores over
@@ -1419,6 +1433,7 @@
             } else if (gameState.knockoutMatches[matchId]) {
                 gameState.knockoutMatches[matchId][`player${playerNum}`] = value;
             }
+            autosave();
         }
 
         function submitMatch(matchId) {
@@ -1675,21 +1690,44 @@
 
         // ===== DATA PERSISTENCE =====
 
+        // Autosave has its own key, so Save/Load Progress still mean "go back to my last Save".
+        const AUTO_KEY = 'worldcup2026-auto';
+        let autosaveOn = false; // off until the page has loaded what was saved
+
+        function autosave() {
+            if (!autosaveOn) return;
+            try {
+                localStorage.setItem(AUTO_KEY, JSON.stringify({ ...gameState, typed: typedScores() }));
+            } catch (e) {
+                console.error('Autosave failed');
+            }
+        }
+
+        // A saved copy as an object, or null if there is none or it can't be read
+        function readSave(key) {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(key));
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+            } catch (e) {
+                console.error('Failed to load saved data');
+                return null;
+            }
+        }
+
+        function applySave(saved) {
+            for (const part of ['players', 'groupMatches', 'knockoutMatches', 'standings']) {
+                if (saved[part] && typeof saved[part] === 'object' && Array.isArray(saved[part]) === (part === 'players')) gameState[part] = saved[part];
+            }
+        }
+
         function saveData() {
             localStorage.setItem('worldcup2026', JSON.stringify(gameState));
             showNotification('Progress saved!', 'success');
         }
 
         function loadData() {
-            const saved = localStorage.getItem('worldcup2026');
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    gameState = { ...gameState, ...parsed };
-                } catch (e) {
-                    console.error('Failed to load saved data');
-                }
-            }
+            const saved = readSave('worldcup2026');
+            if (saved) applySave(saved);
         }
 
         // Load Progress button: read the saved tournament and show it
@@ -1739,6 +1777,7 @@
             if (!(await appConfirm('Are you sure you want to reset all progress? This cannot be undone.'))) return;
 
             localStorage.removeItem('worldcup2026');
+            localStorage.removeItem(AUTO_KEY);
             gameState = {
                 players: [],
                 groupMatches: {},
@@ -1765,6 +1804,7 @@
 
         // Initialize on load
         document.addEventListener('DOMContentLoaded', init);
+        document.getElementById('group-matches').addEventListener('input', autosave);
 
         // Close modal on outside click
         document.getElementById('match-modal').addEventListener('click', (e) => {
