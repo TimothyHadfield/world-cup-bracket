@@ -1561,19 +1561,28 @@
 
             if (!winner) return; // Draw - needs penalty shootout handling
 
-            // Find next match and update
-            for (const nextMatch of Object.values(gameState.knockoutMatches)) {
-                if (nextMatch.team1Source === `W ${matchId}`) {
-                    nextMatch.team1 = winner;
+            feedNextMatches(matchId, winner, loser);
+        }
+
+        // Put a match's winner and loser (null = no result) into the matches they lead to. A later match
+        // that was finished with a different team is cleared, and so is everything that followed from it.
+        function feedNextMatches(matchId, winner, loser) {
+            for (const next of Object.values(gameState.knockoutMatches)) {
+                let replaced = false;
+                for (const side of ['team1', 'team2']) {
+                    const source = next[`${side}Source`];
+                    if (source !== `W ${matchId}` && source !== `L ${matchId}`) continue;
+                    const team = source[0] === 'W' ? winner : loser;
+                    if (next[side] !== team) {
+                        next[side] = team;
+                        replaced = true;
+                    }
                 }
-                if (nextMatch.team2Source === `W ${matchId}`) {
-                    nextMatch.team2 = winner;
-                }
-                if (nextMatch.team1Source === `L ${matchId}`) {
-                    nextMatch.team1 = loser;
-                }
-                if (nextMatch.team2Source === `L ${matchId}`) {
-                    nextMatch.team2 = loser;
+                if (replaced && next.completed) {
+                    next.score1 = null;
+                    next.score2 = null;
+                    next.completed = false;
+                    feedNextMatches(next.id, null, null);
                 }
             }
         }
@@ -1676,12 +1685,7 @@
             match.score2 = null;
             match.completed = false;
 
-            // Take this match's winner/loser back out of the next round (unless that match is already played)
-            for (const nextMatch of Object.values(gameState.knockoutMatches)) {
-                if (nextMatch.completed) continue;
-                if (nextMatch.team1Source === `W ${matchId}` || nextMatch.team1Source === `L ${matchId}`) nextMatch.team1 = null;
-                if (nextMatch.team2Source === `W ${matchId}` || nextMatch.team2Source === `L ${matchId}`) nextMatch.team2 = null;
-            }
+            feedNextMatches(matchId, null, null);
 
             closeModal();
             renderAll();

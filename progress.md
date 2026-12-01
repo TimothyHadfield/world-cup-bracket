@@ -36,7 +36,7 @@ None.
 ## For Tim (open judgment calls, from the 2026-10-16 sweep)
 - Bracket format and the `TBD` fourth team in each group are not FIFA's real 2026 draw.
 - 2026-12-01: autosave added (see CLAUDE.md Data). Real format read on Wikipedia: top 2 of 12 groups + 8 best thirds = 32 teams, 16/8/4/2 + third place + final; the app has 24 teams, 12/6/3/1.
-- Changing a knockout result after the next round was played renames the team in that finished match (not fixed).
+- 2026-12-01: changing or resetting a knockout result clears the later finished matches that depended on it (`feedNextMatches`); loading never changes a save. Check: `docs/knockout-check.js` (jsdom). A changed GROUP result still leaves a finished R32 match as it was.
 - Statistics table headers are cut to "Pl...", "W..." on a phone.
 
 ## Rejected / parked
