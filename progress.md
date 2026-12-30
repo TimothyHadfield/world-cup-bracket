@@ -1,7 +1,7 @@
 # progress.md: World Cup 2026 Bracket
 
 ## START HERE
-Last updated 2026-10-16. Read order: this file, then `CLAUDE.md` (file map, run, test, traps). There is no `chat.md` yet.
+Last updated 2026-12-30. Read order: this file, then `CLAUDE.md` (file map, run, test, traps). There is no `chat.md` yet.
 
 ## Goal right now
 None set by Tim. The app is finished and published; work only happens when Tim asks.
@@ -13,6 +13,7 @@ None set by Tim. The app is finished and published; work only happens when Tim a
 | App (`index.html`) | Live at https://timothyhadfield.github.io/world-cup-bracket/ |
 | Tests | None (single HTML file). Verified with phone-view `--eval` scripts |
 | Data | Browser `localStorage` only (`worldcup2026`); no accounts, no backend |
+| New-user fixes 2026-12-30 | Group and knockout forms take whole scores 0 to 99 only (`readScores`; saved results are never changed). Group tables: narrower number columns (6px 1px cells, 24px heads), so team names have room. Check: `node docs/scores-check.mjs index.html <shots folder>` (Playwright from `~/.claude/tools`) |
 | 2026-10-16 sweep | 8 bugs fixed, accessibility labels added, CLAUDE.md + this file created |
 
 ## Authorized next steps

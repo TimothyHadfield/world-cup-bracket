@@ -117,7 +117,7 @@
         }
 
         .group-table th, .group-table td {
-            padding: 6px 4px;
+            padding: 6px 1px;
             text-align: center;
             border-bottom: 1px solid rgba(255,255,255,0.1);
             overflow: hidden;
@@ -127,8 +127,17 @@
         }
 
         .group-table th {
+            width: 24px; /* the numbers take only what they need, so the team name gets the rest */
             color: #aaa;
             font-size: 0.85em;
+        }
+
+        .group-table th:nth-child(1) {
+            width: 14px;
+        }
+
+        .group-table th:nth-child(2) {
+            width: auto;
         }
 
         .group-table td.team-name {
@@ -1436,17 +1445,28 @@
             autosave();
         }
 
+        // The two typed scores, or null (with a message) if one is missing or impossible.
+        // Only checked on submit: results saved earlier stay as they are.
+        function readScores(id1, id2) {
+            const typed = [id1, id2].map(id => document.getElementById(id).value.trim());
+            if (typed.includes('')) {
+                showNotification('Please enter both scores', 'error');
+                return null;
+            }
+            if (!typed.every(score => /^\d{1,2}$/.test(score))) {
+                showNotification('Scores must be whole numbers from 0 to 99', 'error');
+                return null;
+            }
+            return typed.map(Number);
+        }
+
         function submitMatch(matchId) {
             const match = gameState.groupMatches[matchId] || gameState.knockoutMatches[matchId];
             if (!match) return;
 
-            const score1 = parseInt(document.getElementById(`score1-${matchId}`).value);
-            const score2 = parseInt(document.getElementById(`score2-${matchId}`).value);
-
-            if (isNaN(score1) || isNaN(score2)) {
-                showNotification('Please enter both scores', 'error');
-                return;
-            }
+            const scores = readScores(`score1-${matchId}`, `score2-${matchId}`);
+            if (!scores) return;
+            const [score1, score2] = scores;
 
             // Re-submitting a finished group match: take its old result out of the standings first
             if (match.completed && gameState.groupMatches[matchId]) {
@@ -1650,15 +1670,11 @@
             const match = gameState.knockoutMatches[matchId];
             if (!match) return;
 
-            const score1 = parseInt(document.getElementById('modal-score1').value);
-            const score2 = parseInt(document.getElementById('modal-score2').value);
+            const scores = readScores('modal-score1', 'modal-score2');
+            if (!scores) return;
+            const [score1, score2] = scores;
             const player1 = document.getElementById('modal-player1').value;
             const player2 = document.getElementById('modal-player2').value;
-
-            if (isNaN(score1) || isNaN(score2)) {
-                showNotification('Please enter both scores', 'error');
-                return;
-            }
 
             if (score1 === score2) {
                 showNotification('Knockout matches cannot end in a draw. Please include penalty shootout result.', 'error');
